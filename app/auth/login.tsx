@@ -45,7 +45,8 @@ export default function LoginScreen() {
       await login(email.trim(), password);
       router.replace('/(tabs)');
     } catch (error) {
-      Alert.alert(t('auth.login_failed'), error instanceof Error ? error.message : t('auth.try_again'));
+      const message = error instanceof Error ? error.message : t('auth.try_again');
+      Alert.alert(t('auth.login_failed'), message);
     } finally {
       setLoading(false);
     }

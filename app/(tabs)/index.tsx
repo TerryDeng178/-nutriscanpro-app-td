@@ -77,24 +77,23 @@ export default function HomeScreen() {
         {
           text: t('common.delete'),
           style: 'destructive',
-          onPress: async () => {
-            try {
-              setLoading(true);
-              const deleteMealItem = await apiService.deleteFoodFromMeal(mealId, foodId);
-              setMeals(prevMeals => prevMeals.filter(m => m.id !== foodId));
-              if (deleteMealItem.success) {
-                Alert.alert(t('common.success'), t('home.delete_success'));
-                await loadMealsByDate(selectedDate);
-              } else {
-                Alert.alert(t('common.error'), deleteMealItem.message || t('home.delete_failed'));
-              }
-            } catch (error) {
-              console.error('Failed to delete food:', error);
-              Alert.alert(t('common.error'), t('home.delete_failed_retry'));
-            } finally {
-              setLoading(false);
-            }
-          },
+              onPress: async () => {
+                try {
+                  setLoading(true);
+                  const deleteMealItem = await apiService.deleteFoodFromMeal(mealId, foodId);
+                  if (deleteMealItem.success) {
+                    Alert.alert(t('common.success'), t('home.delete_success'));
+                    await loadMealsByDate(selectedDate);
+                  } else {
+                    Alert.alert(t('common.error'), deleteMealItem.message || t('home.delete_failed'));
+                  }
+                } catch (error) {
+                  console.error('Failed to delete food:', error);
+                  Alert.alert(t('common.error'), t('home.delete_failed_retry'));
+                } finally {
+                  setLoading(false);
+                }
+              },
         },
       ],
     );
@@ -102,7 +101,8 @@ export default function HomeScreen() {
 
   const getTotal = (key: 'carbs' | 'protein' | 'fat'): number => {
     return meals.reduce((total, meal) => {
-      return total + meal.items.reduce((sum, item) => {
+      const items = Array.isArray(meal.items) ? meal.items : [];
+      return total + items.reduce((sum, item) => {
         return sum + calculateNutrient(key, item.quantity, item.food);
       }, 0);
     }, 0);

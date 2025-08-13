@@ -67,7 +67,8 @@ export default function SignupScreen() {
       await register(email.trim(), password, name.trim());
       router.replace('/(tabs)');
     } catch (error) {
-      Alert.alert(t('auth.registration_failed'), error instanceof Error ? error.message : t('auth.try_again'));
+      const message = error instanceof Error ? error.message : t('auth.try_again');
+      Alert.alert(t('auth.registration_failed'), message);
     } finally {
       setLoading(false);
     }

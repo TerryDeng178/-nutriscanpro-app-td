@@ -40,11 +40,11 @@ export default function ResultsScreen() {
 
   const handleConfirm = async (mealId: string, foods: Food[]) => {
     setLoading(true);
-    const succes = await apiService.addFoodsToMealFromAiAnalyste(mealId, foods);
+    const result = await apiService.addFoodsToMealFromAiAnalyste(mealId, foods);
 
-    if (!succes) {
+    if (!result?.success) {
       setLoading(false);
-      Alert.alert(t('common.error'), t('results.failed_add_items'));
+      Alert.alert(t('common.error'), result?.message || t('results.failed_add_items'));
       return;
     }
     setLoading(false);

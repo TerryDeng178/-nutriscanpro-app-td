@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, QrCode, Camera, MessageSquare } from 'lucide-react-native';
@@ -39,16 +39,35 @@ export default function AddMealScreen() {
 
   const handleGoBack = () => router.back();
 
-  const navigateTo = (path: string) => {
-    if (!mealId) return;
-    router.push({
-      pathname: path as any,
-      params: {
-        mealId: mealId,
-        type: type,
-        selectedDate: selectedDate,
-      },
-    });
+  const navigateTo = async (path: string) => {
+    try {
+      setLoading(true);
+      let targetMealId = mealId;
+      if (!targetMealId && type && selectedDate) {
+        const response = await apiService.createMeal(type, selectedDate);
+        targetMealId = response.id;
+        setMealId(targetMealId);
+      }
+
+      if (!targetMealId) {
+        Alert.alert(t('common.error'), 'Failed to prepare the meal. Please try again.');
+        return;
+      }
+
+      router.push({
+        pathname: path as any,
+        params: {
+          mealId: targetMealId,
+          type: type,
+          selectedDate: selectedDate,
+        },
+      });
+    } catch (error) {
+      console.error('Error creating meal:', error);
+      Alert.alert(t('common.error'), 'Failed to prepare the meal. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getMealLabel = () => {

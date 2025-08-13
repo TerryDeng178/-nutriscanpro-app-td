@@ -47,8 +47,10 @@ export default function ExercisesScreen() {
     }, []);
 
     const filteredExercises = allExercises.filter(ex => {
-        const muscleMatch = muscleFilter === 'All' || ex.muscle.toLowerCase().includes(muscleFilter.toLowerCase());
-        const equipmentMatch = equipmentFilter === 'All' || ex.equipment.toLowerCase().includes(equipmentFilter.toLowerCase());
+        const exMuscle = (ex.muscle || '').toLowerCase();
+        const exEquipment = (ex.equipment || '').toLowerCase();
+        const muscleMatch = muscleFilter === 'All' || exMuscle.includes(muscleFilter.toLowerCase());
+        const equipmentMatch = equipmentFilter === 'All' || exEquipment.includes(equipmentFilter.toLowerCase());
         return muscleMatch && equipmentMatch;
     });
 
@@ -162,21 +164,27 @@ export default function ExercisesScreen() {
                                 onPress={() => openModal(ex)}
                             >
                                 <View style={styles.cardImageContainer}>
-                                    <Image source={{ uri: ex.image }} style={styles.cardImage} resizeMode="cover" />
+                                    {ex.image ? (
+                                        <Image source={{ uri: ex.image }} style={styles.cardImage} resizeMode="cover" />
+                                    ) : (
+                                        <View style={[styles.cardImage, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#E5E7EB' }]}>
+                                            <Text style={{ color: '#6B7280' }}>{i18nService.translate('exercises.no_image')}</Text>
+                                        </View>
+                                    )}
                                     <View style={styles.cardOverlay}>
                                         <View style={styles.cardBadge}>
-                                            <Text style={styles.cardBadgeText}>{ex.muscle}</Text>
+                                            <Text style={styles.cardBadgeText}>{ex.muscle || 'n/a'}</Text>
                                         </View>
                                     </View>
                                 </View>
                                 <View style={styles.cardContent}>
-                                    <Text style={styles.cardTitle}>{ex.name.toUpperCase()}</Text>
+                                    <Text style={styles.cardTitle}>{(ex.name || 'Exercise').toUpperCase()}</Text>
                                     <Text style={styles.cardDesc} numberOfLines={2}>
-                                        {Array.isArray(ex.description) ? ex.description.join(' ') : ex.description}
+                                        {Array.isArray(ex.description) ? ex.description.join(' ') : (ex.description || '')}
                                     </Text>
                                     <View style={styles.cardFooter}>
                                         <View style={styles.cardTag}>
-                                            <Text style={styles.cardTagText}>{ex.equipment}</Text>
+                                            <Text style={styles.cardTagText}>{ex.equipment || 'n/a'}</Text>
                                         </View>
                                         <TouchableOpacity style={styles.viewButton}>
                                             <Text style={styles.viewButtonText}>{i18nService.translate('exercises.view_details')}</Text>
